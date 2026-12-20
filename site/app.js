@@ -207,7 +207,7 @@ function initExplorer() {
       const tr = document.createElement("tr");
       if (id === "sequential") tr.className = "policy-sequential";
       tr.innerHTML = `
-        <td><span class="swatch" style="background:${POLICY_COLORS[id]}"></span>${POLICY_LABELS[id]}</td>
+        <td class="policy-cell"><span class="swatch" style="background:${POLICY_COLORS[id]}"></span>${POLICY_LABELS[id]}</td>
         <td class="num">${pct(row.unchanged)}</td>
         <td class="num">${pct(row.regressed)}</td>
         <td class="num">${pct(row.atLeastOne)}</td>
