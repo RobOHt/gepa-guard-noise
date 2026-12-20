@@ -1,0 +1,2 @@
+# Keep prompt bytes identical on every platform. The call cache keys on their SHA-256.
+*.txt text eol=lf

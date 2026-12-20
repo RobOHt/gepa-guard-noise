@@ -1,0 +1,4 @@
+{"event": "start", "ts": "2026-12-20T19:12:30+00:00", "model": "qwen3-1.7b-q4_k_m", "sampling": {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "max_tokens": 64}, "args": {"samples": 5, "candidates": "seed,same,paraphrase,broad,narrow", "server": "http://127.0.0.1:18080", "slots": 4, "limit": null, "retry_errors": false, "dry_run": false}, "calls_planned": 2025}
+{"event": "end", "ts": "2026-12-20T19:20:28+00:00", "made": 2025, "failures": 0, "stopped": null, "seconds": 477.8}
+{"event": "start", "ts": "2026-12-20T19:21:22+00:00", "model": "qwen3-1.7b-q4_k_m", "sampling": {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "max_tokens": 64}, "args": {"samples": 20, "candidates": "seed,same,paraphrase,broad,narrow", "server": "http://127.0.0.1:18080", "slots": 4, "limit": null, "retry_errors": false, "dry_run": false}, "calls_planned": 6075}
+{"event": "end", "ts": "2026-12-20T19:42:32+00:00", "made": 6075, "failures": 0, "stopped": null, "seconds": 1269.6}

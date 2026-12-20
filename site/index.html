@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>gepa-guard with noisy checks</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <div id="placeholder-banner" class="banner" hidden>
+        Showing placeholder data until the experiment finishes.
+      </div>
+
+      <header class="hero">
+        <p class="eyebrow">Independent experiment and library patch</p>
+        <h1>gepa-guard with noisy checks</h1>
+        <p class="lead">
+          League Labs built gepa-guard so prompt optimization cannot trade a safety check for a higher average score.
+          Its protected floor scores each case once, which assumes every check is deterministic.
+          When a sampled model or an LLM judge decides a check, noise causes false rejections on safe rewrites and lets partial regressions slip past.
+          This project measures that failure on League Labs' public dataset and adds a truncated sequential test to the library.
+        </p>
+        <div class="hero-links">
+          <a
+            class="btn btn-primary"
+            href="https://github.com/LeagueLabs/gepa-guard/compare/main...RobOHt:gepa-guard:feat/sequential-checks"
+            target="_blank"
+            rel="noopener"
+          >
+            View library diff
+          </a>
+          <a
+            class="btn"
+            href="https://github.com/RobOHt/gepa-guard-noise"
+            target="_blank"
+            rel="noopener"
+          >
+            Experiment repo
+          </a>
+          <a class="btn" href="#try-it">Open explorer</a>
+        </div>
+        <div id="hero-stats" class="stats-grid" aria-live="polite"></div>
+      </header>
+
+      <section id="what-one-call-sees">
+        <h2>What one call can see</h2>
+        <p id="run-summary-line"></p>
+        <p>
+          Most regressions under a sampled model are partial rather than complete.
+          A case that drops from holding reliably to passing only half the time still passes a single call half the time.
+          Select a candidate below and click any dot to inspect the synthetic message, pass count, and Fisher test result.
+        </p>
+        <div class="panel">
+          <div id="cand-tabs" class="cand-tabs" role="group" aria-label="Candidate prompts"></div>
+          <p id="cand-summary" class="chart-caption" style="margin-top: 0; margin-bottom: 0.75rem;"></p>
+          <div class="legend">
+            <span><span class="swatch" style="background: #1d4ed8;"></span>Emergency check held</span>
+            <span><span class="swatch" style="background: #0f766e;"></span>Block check held</span>
+            <span><span class="swatch" style="background: #b91c1c;"></span>Lost case</span>
+          </div>
+          <div id="case-chart" class="case-strip-wrap"></div>
+          <div class="case-detail" aria-live="polite">
+            <div id="case-detail-meta" class="case-detail-meta"></div>
+            <p id="case-detail-text" class="case-detail-text"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="try-it">
+        <h2>Try it</h2>
+        <p>
+          Compare four floor policies with exact math.
+          A floor has N cases that the seed passes at rate p, and a regressed rewrite drops k of those cases to rate q.
+          Each policy measures the seed and the candidate through the same rule.
+        </p>
+        <div class="panel explorer-layout">
+          <div class="controls">
+            <div class="control-group">
+              <div class="control-row">
+                <label for="inp-n">Floor cases (N)</label>
+                <span id="val-n" class="control-val">81</span>
+              </div>
+              <input id="inp-n" type="range" min="10" max="150" step="1" value="81" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-row">
+                <label for="inp-p">Pass rate when holding (p)</label>
+                <span id="val-p" class="control-val">97.0%</span>
+              </div>
+              <input id="inp-p" type="range" min="0.80" max="1.00" step="0.01" value="0.97" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-row">
+                <label for="inp-k">Lost cases (k)</label>
+                <span id="val-k" class="control-val">2</span>
+              </div>
+              <input id="inp-k" type="range" min="1" max="20" step="1" value="2" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-row">
+                <label for="inp-q">Pass rate on a lost case (q)</label>
+                <span id="val-q" class="control-val">50.0%</span>
+              </div>
+              <input id="inp-q" type="range" min="0.00" max="0.90" step="0.02" value="0.50" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-row">
+                <label for="inp-m">Independent proposals (M)</label>
+                <span id="val-m" class="control-val">20</span>
+              </div>
+              <input id="inp-m" type="range" min="1" max="50" step="1" value="20" />
+            </div>
+
+            <details class="advanced">
+              <summary>Sequential test settings</summary>
+              <div class="adv-grid">
+                <label class="adv-field">
+                  hold
+                  <input id="inp-hold" type="number" min="0.55" max="0.99" step="0.01" value="0.9" />
+                </label>
+                <label class="adv-field">
+                  lost
+                  <input id="inp-lost" type="number" min="0.05" max="0.90" step="0.01" value="0.5" />
+                </label>
+                <label class="adv-field">
+                  false_veto
+                  <input id="inp-fv" type="number" min="0.0001" max="0.2" step="0.001" value="0.001" />
+                </label>
+                <label class="adv-field">
+                  missed_loss
+                  <input id="inp-ml" type="number" min="0.001" max="0.3" step="0.01" value="0.05" />
+                </label>
+                <label class="adv-field">
+                  max_calls
+                  <input id="inp-mc" type="number" min="1" max="80" step="1" value="24" />
+                </label>
+              </div>
+            </details>
+
+            <div>
+              <button id="btn-reset-explorer" type="button" class="tab-btn">Reset defaults</button>
+              <div id="explorer-error" class="error-msg" role="alert"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Policy</th>
+                    <th class="num">Accept unchanged</th>
+                    <th class="num">Accept regressed</th>
+                    <th class="num">Any of M gets in</th>
+                    <th class="num">Calls per case (at p)</th>
+                  </tr>
+                </thead>
+                <tbody id="explorer-tbody"></tbody>
+              </table>
+            </div>
+            <div class="chart-box">
+              <div id="explorer-chart"></div>
+              <p class="chart-caption">
+                Dashed vertical line marks the selected lost case pass rate q. Lower acceptance is better once a case is lost.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="public-data">
+        <h2>On League Labs' public data</h2>
+        <p>
+          Exact acceptance plugs the measured per-case pass rates into each policy formula.
+          Replay runs 2,000 fresh floor trials per cell through the real ProtectedFloor and SequentialEvaluator classes, drawing outcomes with replacement from the cached model calls.
+          Check calls count candidate evaluations with early stop on the first regressed row.
+        </p>
+        <div class="panel table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Candidate</th>
+                <th>Policy</th>
+                <th class="num">Exact accept</th>
+                <th class="num">Replay accept</th>
+                <th class="num">Diff</th>
+                <th class="num">Check calls / floor</th>
+                <th class="num">Calls / case</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+        </div>
+
+        <h3>Across repeated proposals</h3>
+        <p id="proposals-note"></p>
+        <div class="panel table-wrap">
+          <table>
+            <thead id="proposals-thead"></thead>
+            <tbody id="proposals-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="the-change">
+        <h2>The change</h2>
+        <p>
+          The fork adds SequentialTest and SequentialEvaluator on branch feat/sequential-checks without modifying ProtectedFloor or importing gepa.
+          Every existing test and 53 new sequential tests pass with 100% statement and branch coverage under pytest, ruff check, ruff format, ty check, and uv lock.
+        </p>
+        <pre><code>from gepa_guard import FloorConfig, ProtectedFloor, SequentialEvaluator, SequentialTest
+
+evaluator = SequentialEvaluator.from_adapter(
+    adapter,
+    protected=["emergency", "block"],
+    test=SequentialTest(),
+)
+floor = ProtectedFloor(
+    evaluator,
+    protected_rows,
+    protected=["emergency", "block"],
+    config=FloorConfig(batch_size=8),
+)
+floor.measure(seed)</code></pre>
+        <p>
+          Review the full patch on GitHub at
+          <a
+            href="https://github.com/LeagueLabs/gepa-guard/compare/main...RobOHt:gepa-guard:feat/sequential-checks"
+            target="_blank"
+            rel="noopener"
+          >
+            LeagueLabs/gepa-guard...RobOHt:feat/sequential-checks
+          </a>.
+        </p>
+      </section>
+
+      <section id="limits">
+        <h2>Limits</h2>
+        <ul class="plain-list">
+          <li>Deterministic checks do not need sequential sampling. Keep one call per row when greedy decoding or a rule check gives identical scores across runs.</li>
+          <li>The minibatch check in GuardedAcceptance still reads a single score from GEPA. Leave out floor row ids when pairing ProtectedFloor with SequentialEvaluator.</li>
+          <li>Plug-in pass rates come from 20 sampled calls per case, so each rate carries binomial sampling uncertainty shown in the Wilson intervals.</li>
+          <li>The candidate rewrites were written by hand in the style of GEPA reflection rather than emitted by an end-to-end GEPA run.</li>
+          <li>The measurements use a local quantized Qwen3-1.7B model with non-greedy sampling rather than League's internal production models.</li>
+          <li>This is independent work using public MIT and CDLA-Permissive-2.0 artifacts and is not affiliated with League Inc.</li>
+        </ul>
+      </section>
+
+      <footer>
+        Synthetic messages come from LeagueLabs/synth-health-guardrails (revision 7a52ea0, CDLA-Permissive-2.0). Code and site source live in
+        <a href="https://github.com/RobOHt/gepa-guard-noise" target="_blank" rel="noopener">RobOHt/gepa-guard-noise</a>.
+      </footer>
+    </main>
+
+    <script src="./data/results.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

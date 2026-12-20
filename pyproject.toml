@@ -1,0 +1,25 @@
+[project]
+name = "gepa-guard-noise"
+version = "0.1.0"
+description = "Experiment on gepa-guard's protected floor when protected checks are noisy"
+requires-python = ">=3.12"
+dependencies = [
+    "gepa-guard",
+    "numpy",
+    "scipy",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+gepa-guard = { path = "../gepa-guard", editable = true }
+
+[tool.pytest.ini_options]
+testpaths = ["experiments/tests"]
+pythonpath = ["experiments"]
+addopts = ["-ra", "--strict-markers", "--import-mode=importlib"]
+filterwarnings = ["error"]
