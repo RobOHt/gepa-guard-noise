@@ -51,6 +51,7 @@ a:hover {
   max-width: 1020px;
   margin: 0 auto;
   padding: 2rem 1.25rem 4rem;
+  overflow-x: clip;
 }
 
 .banner {
